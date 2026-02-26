@@ -1,0 +1,34 @@
+<?php
+
+// Validasi Barcode FQC
+if (substr($no_qrcode, 0, 3) === "FQC") {
+    // Cek untuk FQCD1tomi dan FQCD1ricky
+    if (strpos($no_qrcode, "FQCD1") === 0) {
+        $namaleader = substr($no_qrcode, 5); // Ambil nama leader dari string setelah "FQCD1"
+        // Validasi leader yang diizinkan
+        if ($namaleader === "TOMI" || $namaleader === "RICKY") {
+            // Buat ID baru berdasarkan aturan Anda
+            $today = date('Ymd');
+            $char = 'FQCD1' . $namaleader . $today;
+            $query = query("SELECT max(id_qrcode) as max_id
+                            FROM tb_hist_fqc
+                            WHERE id_qrcode LIKE '{$char}%' AND dept='FQC1' AND date(input_date)=curdate() GROUP BY id_qrcode ORDER BY id_qrcode DESC LIMIT 1");
+            $getId = $query[0]['max_id'];
+            $no = substr($getId, -8, 8);
+            $no = (int) $no;
+            $no += 1;
+            $newId = $char . sprintf("%08s", $no);
+            $no_qrcode = $newId;
+        } else {
+            echo '<script>alert("Kartu Sakti Tidak Di Kenal !!!.");</script>';
+            echo '<script>window.location.href = "main.php";</script>';
+            exit; // Memastikan skrip berhenti di sini
+        }
+    } else {
+        // Jika bukan FQCD1tomi atau FQCD1ricky, tetapkan nilai seperti semula
+        $no_qrcode = $no_qrcode;
+    }
+} else {
+    // Jika tidak dimulai dengan "FQC", tetapkan nilai seperti semula
+    $no_qrcode = $no_qrcode;
+}
